@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Glass boot menu</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=14">
+  <script src="app.js?v=14" defer></script>
+  <script src="tux-material.js?v=14" defer></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="preview-tools">
+    <button id="background-toggle" class="preview-toggle" type="button" aria-pressed="false" title="Change the backdrop to inspect transparency (B)">Check transparency</button>
+  </div>
+
+  <main class="boot-menu" role="radiogroup" aria-label="Boot selection" aria-describedby="keyboard-help">
+    <p id="keyboard-help" class="sr-only">Press Right Arrow to cycle through Linux, Windows, Advanced options, and UEFI Firmware Settings, then back to Linux. Hover or click also selects an option. This is an interactive visual preview. Press B to change the background and check transparency.</p>
+
+    <button class="os-choice linux" data-choice="linux" type="button" role="radio" aria-label="Linux" aria-checked="true" tabindex="0"><span class="logo-stage" aria-hidden="true"><span class="part-frost" data-part="body" style="--part-mask:url(assets/tux-body-mask.svg);--focus-x:55%;--focus-y:8%"><span class="blur-band blur-low" style="--part-blur:3.15px"></span><span class="blur-band blur-mid" style="--part-blur:6.30px"></span><span class="blur-band blur-high" style="--part-blur:9.00px"></span></span><span class="part-frost" data-part="belly" style="--part-mask:url(assets/tux-belly-mask.svg);--focus-x:44%;--focus-y:59%"><span class="blur-band blur-low" style="--part-blur:5.25px"></span><span class="blur-band blur-mid" style="--part-blur:10.50px"></span><span class="blur-band blur-high" style="--part-blur:15.00px"></span></span><span class="part-frost" data-part="left-flipper-guide" style="--part-mask:url(assets/tux-left-flipper-guide-mask.svg);--focus-x:63%;--focus-y:57%"><span class="blur-band blur-low" style="--part-blur:2.45px"></span><span class="blur-band blur-mid" style="--part-blur:4.90px"></span><span class="blur-band blur-high" style="--part-blur:7.00px"></span></span><span class="part-frost" data-part="right-flipper-guide" style="--part-mask:url(assets/tux-right-flipper-guide-mask.svg);--focus-x:63%;--focus-y:57%"><span class="blur-band blur-low" style="--part-blur:2.45px"></span><span class="blur-band blur-mid" style="--part-blur:4.90px"></span><span class="blur-band blur-high" style="--part-blur:7.00px"></span></span><span class="part-frost" data-part="left-eye" style="--part-mask:url(assets/tux-left-eye-mask.svg);--focus-x:40%;--focus-y:20%"><span class="blur-band blur-low" style="--part-blur:0.70px"></span><span class="blur-band blur-mid" style="--part-blur:1.40px"></span><span class="blur-band blur-high" style="--part-blur:2.00px"></span></span><span class="part-frost" data-part="right-eye" style="--part-mask:url(assets/tux-right-eye-mask.svg);--focus-x:53%;--focus-y:20%"><span class="blur-band blur-low" style="--part-blur:0.70px"></span><span class="blur-band blur-mid" style="--part-blur:1.40px"></span><span class="blur-band blur-high" style="--part-blur:2.00px"></span></span><span class="part-frost" data-part="left-foot" style="--part-mask:url(assets/tux-left-foot-mask.svg);--focus-x:23%;--focus-y:79%"><span class="blur-band blur-low" style="--part-blur:2.10px"></span><span class="blur-band blur-mid" style="--part-blur:4.20px"></span><span class="blur-band blur-high" style="--part-blur:6.00px"></span></span><span class="part-frost" data-part="right-foot" style="--part-mask:url(assets/tux-right-foot-mask.svg);--focus-x:76%;--focus-y:80%"><span class="blur-band blur-low" style="--part-blur:2.10px"></span><span class="blur-band blur-mid" style="--part-blur:4.20px"></span><span class="blur-band blur-high" style="--part-blur:6.00px"></span></span><span class="part-frost" data-part="flipper-tip" style="--part-mask:url(assets/tux-flipper-tip-mask.svg);--focus-x:63%;--focus-y:57%"><span class="blur-band blur-low" style="--part-blur:1.75px"></span><span class="blur-band blur-mid" style="--part-blur:3.50px"></span><span class="blur-band blur-high" style="--part-blur:5.00px"></span></span><span class="part-frost" data-part="beak" style="--part-mask:url(assets/tux-beak-mask.svg);--focus-x:43%;--focus-y:27%"><span class="blur-band blur-low" style="--part-blur:1.40px"></span><span class="blur-band blur-mid" style="--part-blur:2.80px"></span><span class="blur-band blur-high" style="--part-blur:4.00px"></span></span><span class="part-frost" data-part="lower-beak" style="--part-mask:url(assets/tux-lower-beak-mask.svg);--focus-x:46%;--focus-y:31%"><span class="blur-band blur-low" style="--part-blur:2.10px"></span><span class="blur-band blur-mid" style="--part-blur:4.20px"></span><span class="blur-band blur-high" style="--part-blur:6.00px"></span></span><span class="part-frost" data-part="left-pupil" style="--part-mask:url(assets/tux-left-pupil-mask.svg);--focus-x:63%;--focus-y:57%"><span class="blur-band blur-low" style="--part-blur:0.35px"></span><span class="blur-band blur-mid" style="--part-blur:0.70px"></span><span class="blur-band blur-high" style="--part-blur:1.00px"></span></span><span class="part-frost" data-part="right-pupil" style="--part-mask:url(assets/tux-right-pupil-mask.svg);--focus-x:63%;--focus-y:57%"><span class="blur-band blur-low" style="--part-blur:0.35px"></span><span class="blur-band blur-mid" style="--part-blur:0.70px"></span><span class="blur-band blur-high" style="--part-blur:1.00px"></span></span><canvas class="tux-material" width="944" height="1030" aria-hidden="true"></canvas></span></button>
+
+    <button class="os-choice windows" data-choice="windows" type="button" role="radio" aria-label="Windows" aria-checked="false" tabindex="-1">
+      <span class="logo-stage" aria-hidden="true">
+        <span class="logo-frost"></span>
+        <svg class="flat-logo" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="windows-edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edf8ff" stop-opacity=".20"/><stop offset=".4" stop-color="#edf8ff" stop-opacity=".08"/><stop offset=".7" stop-color="#edf8ff" stop-opacity=".04"/><stop offset="1" stop-color="#edf8ff" stop-opacity=".12"/></linearGradient>
+            <linearGradient id="windows-fill" x2=".5" y2="1"><stop class="blue-start"/><stop offset="1" class="blue-end"/></linearGradient>
+          </defs>
+          <g fill="url(#windows-fill)" stroke="url(#windows-edge)" stroke-width=".45" stroke-linejoin="round"><path d="M32 60 L119 48 V124 H32 Z"/><path d="M129 46 L224 32 V124 H129 Z"/><path d="M32 134 H119 V210 L32 197 Z"/><path d="M129 134 H224 V226 L129 212 Z"/></g>
+        </svg>
+      </span>
+    </button>
+
+    <nav class="other-options" aria-label="Other boot options">
+      <button class="glass-option" data-choice="advanced" type="button" role="radio" aria-checked="false" tabindex="-1">Advanced options</button>
+      <button class="glass-option" data-choice="firmware" type="button" role="radio" aria-checked="false" tabindex="-1">UEFI Firmware Settings</button>
+    </nav>
+  </main>
+  <div id="selection-status" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

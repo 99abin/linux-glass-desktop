@@ -1,0 +1,3 @@
+# Preserve the user's normal shell setup, then apply the Glass profile prompt.
+[[ -r "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
+source "$HOME/.config/gtk-3.0/glass-terminal/prompt.bash"

@@ -1,0 +1,63 @@
+/* BEGIN CODEX REFLECTIVE DOCK EDGE */
+#dashtodockContainer.bottom #dash .dash-background {
+  border-width: 0px !important;
+  box-shadow: none !important;
+  border-image: url("@DATA@/gnome-shell/extensions/hidetopbar@mathieu.bidon.ca/glass-reflection-shaded.svg") 18;
+}
+/* END CODEX REFLECTIVE DOCK EDGE */
+
+/* BEGIN CODEX SHADED PANEL REFLECTION */
+#panel {
+  border-width: 0px !important;
+  border-image: url("@DATA@/gnome-shell/extensions/hidetopbar@mathieu.bidon.ca/panel-reflection-glints.svg") 2;
+  box-shadow: none !important;
+}
+/* END CODEX SHADED PANEL REFLECTION */
+
+/* BEGIN CODEX GLASS SHELL MENUS */
+.popup-menu { color: #f5f6fa; }
+.popup-menu-content {
+  background-color: rgba(17,24,39,0.60);
+  border-width: 0;
+  border-radius: 12px;
+  border-image: url("@DATA@/gnome-shell/extensions/hidetopbar@mathieu.bidon.ca/menu-reflection.svg") 14;
+  box-shadow: none;
+  padding: 6px;
+}
+.popup-menu-boxpointer {
+  -arrow-background-color: transparent;
+  -arrow-border-color: transparent;
+  -arrow-border-width: 0px;
+}
+.popup-menu-item { color: #f5f6fa; }
+.popup-menu-item:hover,
+.popup-menu-item:focus,
+.popup-menu-item:active,
+.popup-menu-item:checked {
+  background-color: rgba(163,125,238,0.35) !important;
+  color: #ffffff;
+  box-shadow: none;
+}
+.popup-menu-item:insensitive { color: rgba(245,246,250,0.40); }
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(229,222,255,0.16);
+}
+/* END CODEX GLASS SHELL MENUS */
+
+/* BEGIN CODEX DARK POWER SUBMENUS */
+.popup-sub-menu {
+  background-color: rgba(11, 16, 26, 0.96) !important;
+  background-gradient-direction: none;
+  color: #f5f6fa;
+  border-width: 0;
+  box-shadow: none;
+}
+.popup-sub-menu .popup-menu-item { color: #f5f6fa; }
+.popup-sub-menu .popup-menu-item:hover,
+.popup-sub-menu .popup-menu-item:focus,
+.popup-sub-menu .popup-menu-item:active {
+  background-color: rgba(163, 125, 238, 0.35) !important;
+  color: #ffffff;
+}
+.popup-sub-menu .popup-menu-item:insensitive { color: rgba(245, 246, 250, 0.40); }
+/* END CODEX DARK POWER SUBMENUS */

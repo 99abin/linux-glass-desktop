@@ -1,0 +1,72 @@
+{
+  "hidetopbar@mathieu.bidon.ca": {
+    "name": "Hide Top Bar",
+    "version": 114,
+    "shell-version": [
+      "3.38",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "url": "https://gitlab.gnome.org/tuxor1337/hidetopbar"
+  },
+  "blur-my-shell@aunetx": {
+    "name": "Blur my Shell",
+    "version": 47,
+    "shell-version": [
+      "42",
+      "43",
+      "44"
+    ],
+    "url": "https://github.com/aunetx/gnome-shell-extension-blur-my-shell"
+  },
+  "compiz-alike-magic-lamp-effect@hermes83.github.com": {
+    "name": "Compiz alike magic lamp effect",
+    "version": 17,
+    "shell-version": [
+      "3.28",
+      "3.30",
+      "3.34",
+      "3.32",
+      "3.36",
+      "3.38",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "url": "https://github.com/hermes83/compiz-alike-magic-lamp-effect"
+  },
+  "compiz-windows-effect@hermes83.github.com": {
+    "name": "Compiz windows effect",
+    "version": 21,
+    "shell-version": [
+      "3.28",
+      "3.30",
+      "3.34",
+      "3.32",
+      "3.36",
+      "3.38",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "url": "https://github.com/hermes83/compiz-windows-effect"
+  },
+  "dash-animator@icedman.github.com": {
+    "name": "Glass Dock Magnification",
+    "version": 5,
+    "shell-version": [
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "url": "https://github.com/icedman/dash-animator"
+  }
+}

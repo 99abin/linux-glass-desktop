@@ -1,0 +1,116 @@
+/* Subtle original outline, one header row, and tabs joined to the active pane. */
+window.glass-terminal {
+  background: rgba(17, 24, 39, 0.60);
+  color: #ffffff;
+  border-radius: 12px;
+}
+window.glass-terminal decoration {
+  border: 1px solid transparent;
+  border-image-source: url("@CONFIG@/gtk-3.0/glass-window-reflection-glints.svg");
+  border-image-slice: 14;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(8, 11, 28, 0.24);
+}
+window.glass-terminal headerbar {
+  min-height: 31px;
+  padding: 0 9px;
+  background-image: none;
+  background: rgba(17, 24, 39, 0.60);
+  border: none;
+  box-shadow: none;
+  border-radius: 12px 12px 0 0;
+}
+window.glass-terminal headerbar button {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  border: none;
+  box-shadow: none;
+  padding: 3px;
+  min-height: 20px;
+  min-width: 20px;
+  border-radius: 5px;
+}
+window.glass-terminal headerbar button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+window.glass-terminal headerbar button.window-control {
+  min-width: 23px;
+  min-height: 22px;
+  padding: 0;
+  margin: 0;
+  font-family: sans-serif;
+  font-size: 18px;
+  font-weight: normal;
+  border-radius: 4px;
+}
+window.glass-terminal .app-title { font-size: 12px; font-weight: 600; }
+window.glass-terminal .session-tab {
+  border-radius: 10px 10px 0 0;
+  padding: 0 5px;
+  margin-top: 4px;
+  min-width: 110px;
+  background-color: transparent;
+}
+window.glass-terminal .session-tab.active {
+  background-color: rgba(255, 255, 255, 0.065);
+  box-shadow: none;
+}
+window.glass-terminal .tab-switch {
+  font-size: 11px;
+  padding: 2px 5px;
+  border-radius: 6px 6px 0 0;
+}
+window.glass-terminal headerbar button.tab-close {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 1px;
+  margin: 4px 0;
+}
+window.glass-terminal headerbar scrolledwindow {
+  border: none;
+  background: transparent;
+}
+window.glass-terminal stack {
+  background-color: transparent;
+  border-radius: 0 0 12px 12px;
+}
+window.glass-terminal vte-terminal { padding: 8px 12px 12px; }
+
+/* BEGIN CODEX GLASS CONTEXT MENUS */
+window.popup { background: transparent; }
+menu,
+popover.background {
+  background: rgba(17, 24, 39, 0.60);
+  color: #f5f6fa;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  border-image-source: url("@CONFIG@/gtk-3.0/glass-menu-reflection.svg");
+  border-image-slice: 14;
+  border-image-width: 14px;
+  border-image-repeat: stretch;
+  padding: 6px;
+}
+menu menuitem,
+popover modelbutton {
+  background: transparent;
+  color: #f5f6fa;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+menu menuitem:hover,
+menu menuitem:selected,
+popover modelbutton:hover {
+  background: rgba(163, 125, 238, 0.35);
+  color: #ffffff;
+}
+menu menuitem:disabled,
+popover modelbutton:disabled { color: rgba(245,246,250,0.40); }
+menu separator {
+  background: rgba(229,222,255,0.16);
+  min-height: 1px;
+  margin: 5px 8px;
+}
+menu accelerator { color: rgba(245,246,250,0.66); }
+/* END CODEX GLASS CONTEXT MENUS */

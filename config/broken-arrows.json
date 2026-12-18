@@ -1,0 +1,10 @@
+{
+    "mapping": {
+        "1,42,1": ["KEY_LEFTSHIFT", "keyboard"],
+        "1,42,1+1,108,1": ["k(KEY_LEFTSHIFT).h(KEY_UP)", "keyboard"],
+        "1,42,1+1,106,1": ["k(KEY_LEFTSHIFT).h(KEY_LEFT)", "keyboard"],
+        "1,54,1": ["KEY_RIGHTSHIFT", "keyboard"],
+        "1,54,1+1,108,1": ["k(KEY_RIGHTSHIFT).h(KEY_UP)", "keyboard"],
+        "1,54,1+1,106,1": ["k(KEY_RIGHTSHIFT).h(KEY_LEFT)", "keyboard"]
+    }
+}

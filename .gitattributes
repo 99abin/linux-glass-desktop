@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+# Preserve upstream extension formatting without flagging its existing whitespace.
+extensions/** -whitespace

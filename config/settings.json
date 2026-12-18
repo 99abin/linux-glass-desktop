@@ -1,0 +1,133 @@
+{
+  "org.gnome.shell.extensions.blur-my-shell": {
+    "brightness": "0.59999999999999998",
+    "color": "(0.0, 0.0, 0.0, 0.0)",
+    "color-and-noise": "true",
+    "debug": "false",
+    "hacks-level": "1",
+    "noise-amount": "0.0",
+    "noise-lightness": "0.0",
+    "sigma": "30"
+  },
+  "org.gnome.shell.extensions.blur-my-shell.panel": {
+    "blur": "true",
+    "brightness": "1.0",
+    "color": "(0.0, 0.0, 0.0, 0.0)",
+    "customize": "true",
+    "noise-amount": "0.0",
+    "noise-lightness": "0.0",
+    "override-background": "false",
+    "override-background-dynamically": "false",
+    "sigma": "0",
+    "static-blur": "false",
+    "style-panel": "0",
+    "unblur-in-overview": "false"
+  },
+  "org.gnome.shell.extensions.blur-my-shell.dash-to-dock": {
+    "blur": "true",
+    "brightness": "1.0",
+    "color": "(0.0, 0.0, 0.0, 0.0)",
+    "customize": "true",
+    "noise-amount": "0.0",
+    "noise-lightness": "0.0",
+    "override-background": "false",
+    "sigma": "0",
+    "static-blur": "true",
+    "style-dash-to-dock": "1",
+    "unblur-in-overview": "false"
+  },
+  "org.gnome.shell.extensions.blur-my-shell.applications": {
+    "blacklist": "['Plank']",
+    "blur": "false",
+    "blur-on-overview": "false",
+    "brightness": "1.0",
+    "color": "(0.0, 0.0, 0.0, 0.0)",
+    "customize": "true",
+    "enable-all": "false",
+    "noise-amount": "0.0",
+    "noise-lightness": "0.0",
+    "opacity": "255",
+    "sigma": "0",
+    "whitelist": "['org.gnome.Terminal', 'gnome-terminal', 'Gnome-terminal', 'GlassTerminal', 'glass-terminal', 'local.GlassTerminal', 'org.gnome.Nautilus', 'Nautilus', 'nautilus', 'Org.gnome.Nautilus']"
+  },
+  "org.gnome.shell.extensions.hidetopbar": {
+    "animation-time-autohide": "0.17999999999999999",
+    "animation-time-overview": "0.40000000000000002",
+    "enable-active-window": "true",
+    "enable-intellihide": "false",
+    "hot-corner": "false",
+    "keep-round-corners": "false",
+    "mouse-sensitive": "true",
+    "mouse-sensitive-fullscreen-window": "true",
+    "mouse-triggers-overview": "false",
+    "pressure-threshold": "0",
+    "pressure-timeout": "1000",
+    "shortcut-delay": "1.0",
+    "shortcut-keybind": "[]",
+    "shortcut-toggles": "true",
+    "show-in-overview": "true"
+  },
+  "org.gnome.shell.extensions.com.github.hermes83.compiz-windows-effect": {
+    "friction": "3.5",
+    "mass": "50.0",
+    "maximize-effect": "false",
+    "resize-effect": "false",
+    "speedup-factor-divider": "16.0",
+    "spring-k": "8.5",
+    "x-tiles": "6.0",
+    "y-tiles": "6.0"
+  },
+  "org.gnome.shell.extensions.com.github.hermes83.compiz-alike-magic-lamp-effect": {
+    "duration": "450.0",
+    "effect": "'default'",
+    "x-tiles": "10.0",
+    "y-tiles": "10.0"
+  },
+  "org.gnome.shell.extensions.dash-to-dock": {
+    "dock-position": "'BOTTOM'",
+    "extend-height": "false",
+    "dock-fixed": "false",
+    "autohide": "true",
+    "intellihide": "false",
+    "intellihide-mode": "'ALL_WINDOWS'",
+    "require-pressure-to-show": "false",
+    "show-delay": "0.10000000000000001",
+    "hide-delay": "0.29999999999999999",
+    "animation-time": "0.17999999999999999",
+    "dash-max-icon-size": "36",
+    "icon-size-fixed": "true",
+    "background-opacity": "0.59999999999999998",
+    "background-color": "'#111827'",
+    "custom-background-color": "true",
+    "transparency-mode": "'FIXED'",
+    "custom-theme-shrink": "true",
+    "custom-theme-customize-running-dots": "false",
+    "multi-monitor": "false",
+    "autohide-in-fullscreen": "true",
+    "isolate-workspaces": "false",
+    "show-mounts": "true",
+    "show-trash": "true"
+  },
+  "org.gnome.shell.extensions.ding": {
+    "show-home": "false",
+    "show-trash": "false",
+    "show-volumes": "false",
+    "show-network-volumes": "false"
+  },
+  "org.gnome.desktop.interface": {
+    "show-battery-percentage": "true"
+  },
+  "org.gnome.settings-daemon.plugins.media-keys": {
+    "terminal": "[]"
+  },
+  "org.gnome.shell.keybindings": {
+    "toggle-overview": "[]",
+    "show-screenshot-ui": "['Print', '<Super>s']"
+  },
+  "org.gnome.desktop.peripherals.touchpad": {
+    "two-finger-scrolling-enabled": "true",
+    "tap-to-click": "true",
+    "natural-scroll": "true",
+    "send-events": "'enabled'"
+  }
+}
