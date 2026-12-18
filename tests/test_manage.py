@@ -60,6 +60,8 @@ class DesktopTests(unittest.TestCase):
         self.assertIn('/custom/existing/',self.settings.value('org.gnome.settings-daemon.plugins.media-keys','custom-keybindings'))
         self.assertEqual(self.settings.value('org.gnome.shell','favorite-apps'),['firefox.desktop','glass-terminal.desktop'])
         self.assertEqual(self.settings.value('org.gnome.shell.extensions.blur-my-shell.applications','blur'),False)
+        self.assertEqual(self.settings.value('org.gnome.shell.extensions.blur-my-shell.panel','blur'),False)
+        self.assertEqual(self.settings.value('org.gnome.shell.extensions.blur-my-shell.dash-to-dock','blur'),False)
         self.assertEqual(self.settings.value('org.gnome.shell.extensions.blur-my-shell.panel','sigma'),0)
         self.assertEqual(self.settings.value('org.gnome.shell.extensions.blur-my-shell.dash-to-dock','sigma'),0)
         self.assertIn('existing@example.test',self.settings.value('org.gnome.shell','enabled-extensions'))

@@ -2,7 +2,7 @@
 
 ## Default appearance
 
-The surfaces use charcoal `#111827` with approximately 60% opacity, pale text, purple selection accents and SVG reflection rims. Blur is disabled for applications; the top and bottom bar blur radii are zero. The Blur My Shell extension remains installed because its panel/dock styling is still useful. Overview and lock-screen behavior are not replaced by the no-blur application setting.
+The surfaces use charcoal `#111827` with approximately 60% opacity, pale text, purple selection accents and SVG reflection rims. Blur effects are disabled for applications and both bars. The bar components are disabled entirely so zero-radius background layers do not remain active and trigger unnecessary repaints. The Blur My Shell extension remains installed because its panel/dock styling is still useful. Overview and lock-screen behavior are not replaced by the no-blur application setting.
 
 The configuration is exported from the final working setup, including the nested power-menu background correction. Older blur-heavy iterations and backups were not exported as active defaults.
 
@@ -39,7 +39,7 @@ The app asks before closing a session with a foreground process. It uses GTK3/VT
 
 | Extension | Pinned version | Local role |
 | --- | --- | --- |
-| Blur My Shell | 47 | Existing panel/dock style blocks; zero-radius bar effects; app blur disabled |
+| Blur My Shell | 47 | Existing panel/dock style blocks; panel/dock/app blur effects disabled |
 | Hide Top Bar | 114 | `glassLayoutDensePacked.js` entry point; compact top-right layout, hover sensor, reflection/menu CSS |
 | Dash Animator | 5, locally replaced entry point | `smoothMagnifier2.js`; native dock icon scaling and high-resolution textures |
 | Compiz windows effect | 21 | Dragging wobble; additional resize/maximize effects disabled |
