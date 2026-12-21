@@ -107,3 +107,7 @@ for file in scripts/*.sh boot/*.sh; do bash -n "$file"; done
 The desktop tests use a temporary fake home and an in-memory settings backend. They cover reinstalling, restoring existing files/settings, preserved shortcuts, rollback after failure, and refusing to overwrite later edits. Boot configuration tests use synthetic machine IDs. [Validation notes](docs/validation.md) describe the original UEFI emulator tests and the limits of that evidence.
 
 Custom code is GPL-3.0-or-later. Vendored extensions retain their upstream licenses; artwork and font credits are listed in [NOTICES.md](NOTICES.md).
+
+### Optional: Add Music in Files
+
+A folder-specific **Add music** context-menu action for `~/Music` and its subfolders downloads YouTube videos/playlists as MP3, using a monochrome transparent GTK dialog with progress, cancellation and retry. See [installation and usage](docs/music.md). This has a separate installer and requires the `python3-nautilus` system package.
