@@ -179,20 +179,29 @@ class Sidebar {
         this._playlistButtons = [];
         const rows = this._state.playlists || [];
         if (!rows.length) {
-            const empty = new St.Label({text: 'Add playlist folders to ~/Music', style_class: 'glass-music-empty'});
+            const empty = new St.Label({text: 'Add songs or playlist folders to ~/Music', style_class: 'glass-music-empty'});
             empty.clutter_text.line_wrap = true;
             this._rows.add_child(empty);
         }
         rows.forEach((playlist, index) => {
             const row = new St.BoxLayout({style_class: 'glass-music-playlist-row'});
+            const single = playlist.kind === 'track';
+            row.add_child(new St.Icon({icon_name: single ? 'audio-x-generic-symbolic' : 'folder-symbolic',
+                icon_size: 16, y_align: Clutter.ActorAlign.CENTER,
+                accessible_name: single ? 'Song' : 'Playlist folder'}));
             const name = new St.Label({text: playlist.name, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             row.add_child(name);
             row.add_child(this._button('view-more-symbolic', `Open ${playlist.name} folder`, () => {
-                this._call('OpenFolder', new GLib.Variant('(s)', [playlist.path]));
+                this._call('OpenFolder', new GLib.Variant('(s)', [playlist.folder || playlist.path]));
                 this._hide();
             }));
-            const play = this._button('media-playback-start-symbolic', `Play options for ${playlist.name}`, () => {
+            const play = this._button('media-playback-start-symbolic', `${single ? 'Play' : 'Play options for'} ${playlist.name}`, () => {
+                if (single) {
+                    this._closeMenu();
+                    this._call('Play', new GLib.Variant('(sb)', [playlist.path, false]));
+                    return;
+                }
                 // Only clicked opens this menu. No hover or pointer callback invokes it.
                 if (this._menu.visible && this._menuPath === playlist.path) this._closeMenu();
                 else {

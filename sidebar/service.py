@@ -6,7 +6,7 @@ import threading
 import gi
 gi.require_version('Gst','1.0')
 from gi.repository import Gio, GLib, Gst
-from library import Queue, folder_path, playlists, tracks_in
+from library import Queue, folder_path, playlists, tracks_in, track_path, track_title
 
 NAME='org.abin.GlassMusic'
 PATH='/org/abin/GlassMusic'
@@ -69,16 +69,21 @@ class Player:
             self.emit();return False
         threading.Thread(target=work,daemon=True).start()
 
-    def play(self,folder,shuffle):
-        folder=folder_path(folder,self.root)
-        items=tracks_in(folder,self.root)
+    def play(self,target,shuffle):
+        target=Path(target)
+        if target.is_file():
+            track=track_path(target,self.root)
+            items=[str(track)];folder=track.parent;shuffle=False
+        else:
+            folder=folder_path(target,self.root)
+            items=tracks_in(folder,self.root)
         if not items:raise ValueError('This playlist has no supported audio files yet.')
         self.queue.load(items,shuffle);self.folder=str(folder);self.bad_tracks=0
         self.load_current()
 
     def load_current(self):
         self.player.set_state(Gst.State.NULL)
-        self.title=Path(self.queue.current).stem;self.artist='';self.error=''
+        self.title=track_title(self.queue.current);self.artist='';self.error=''
         self.player.set_property('uri',Path(self.queue.current).as_uri())
         self.player.set_state(Gst.State.PLAYING);self.status='playing';self.emit()
 

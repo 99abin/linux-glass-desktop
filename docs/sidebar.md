@@ -2,7 +2,7 @@
 
 Move the pointer to the right edge of the primary screen to reveal the music button. The tiny corner gaps keep the existing top bar and dock independent. The music button sits below the top bar. This extension does not reserve screen space or change the other bars.
 
-Hover the music button to open playlists. Hovering a playlist's triangle **does not open a menu**: click the triangle for **Play** and **Shuffle play**, then click the desired action. Click the three-dot button to open that playlist's folder in Files.
+Hover the music button to open the music list. Playlist folders appear first with folder icons; individual songs saved directly in Music appear below with music-note icons and their track titles. A song's Play button starts only that song immediately. Hovering a playlist's triangle **does not open a menu**: click the triangle for **Play** and **Shuffle play**, then click the desired action. Click the three-dot button to open that playlist's folder in Files.
 
 While a track is loaded, revealing the sidebar also shows its title, seek slider, elapsed/total time, shuffle, previous, play/pause, next and repeat controls. Hover the music button and the playback card slides to the left of the playlist panel. Repeat cycles off → whole playlist → current track. Previous restarts a track after the first three seconds; otherwise it selects the previous track.
 
@@ -10,9 +10,9 @@ Panels stay open while the pointer is over the music button, playback card, play
 
 ## Music folders
 
-Each visible immediate subfolder of `~/Music` becomes a playlist. Its supported audio files are collected recursively, sorted by folder and filename. Empty playlist folders appear and report that they have no supported audio yet. If Music itself contains audio files, an additional **Music** entry gives access to the library, including nested music. Hidden folders and files outside Music reached through symbolic links are excluded.
+Each visible immediate subfolder of `~/Music` becomes a playlist. Its supported audio files are collected recursively, sorted by folder and filename. Empty playlist folders appear and report that they have no supported audio yet. Audio files directly inside Music appear as separate song rows instead of a generic Music entry. Their three-dot buttons open Music; playlist three-dot buttons open that playlist folder. Hidden folders and files outside Music reached through symbolic links are excluded.
 
-Playlists refresh whenever you open the playlist panel. Files added through the existing **Add music** action appear on the next refresh; changing files does not interrupt the current playback queue. Supported filename extensions include MP3, M4A/AAC, Ogg/Opus, FLAC and WAV; actual decoding depends on installed GStreamer codecs. Embedded track titles take priority over filenames.
+Playlists refresh whenever you open the playlist panel. Files added through the existing **Add music** action appear on the next refresh; changing files does not interrupt the current playback queue. Supported filename extensions include MP3, M4A/AAC, Ogg/Opus, FLAC and WAV; actual decoding depends on installed GStreamer codecs. Embedded track titles take priority over filenames. List titles are read with FFprobe and cached until a file changes; if no title is available, the filename without its extension is used.
 
 The UI uses the existing charcoal transparency and shaded reflection rim, with monochrome icons and no background blur. Playback runs in a separate Python/GStreamer session service so it survives hiding the sidebar or restarting GNOME Shell.
 
@@ -21,7 +21,7 @@ The UI uses the existing charcoal transparency and shaded reflection rim, with m
 Tested with GNOME Shell 42 on X11 / Ubuntu 22.04. From the repository:
 
 ```bash
-sudo apt install python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly gstreamer1.0-pulseaudio
+sudo apt install python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly gstreamer1.0-pulseaudio ffmpeg
 python3 sidebar/install.py
 ```
 

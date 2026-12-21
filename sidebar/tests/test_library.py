@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -20,6 +21,20 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual([(r['name'],r['count']) for r in rows],[('Empty',0),('Jazz',2)])
             self.assertEqual(len(tracks_in(jazz,root)),2)
             with self.assertRaises(ValueError):tracks_in(outside,root)
+    def test_folders_first_and_individual_tagged_songs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'Z playlist').mkdir()
+            for filename,title in [('z filename','A song title'),('a filename','Z song title')]:
+                subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','anullsrc=r=44100:cl=stereo',
+                                '-t','0.1','-metadata','title='+title,str(root/(filename+'.mp3'))],check=True)
+            rows=playlists(root)
+            self.assertEqual([row['kind'] for row in rows],['playlist','track','track'])
+            self.assertEqual([row['name'] for row in rows],['Z playlist','A song title','Z song title'])
+            self.assertEqual(rows[1]['folder'],str(root))
+            self.assertEqual(rows[1]['path'],str(root/'z filename.mp3'))
+            self.assertNotIn('Music',[row['name'] for row in rows])
+
     def test_queue_shuffle_and_repeat(self):
         q=Queue();q.load(['a','b','c'])
         self.assertEqual(q.current,'a')

@@ -36,6 +36,11 @@ class PlaybackTests(unittest.TestCase):
                 player.queue.repeat='one';player.next(eos=True)
                 self.assertEqual(player.queue.index,1)
                 player.queue.repeat='all';player.next();self.assertEqual(player.queue.index,0)
+                player.play(folder/'second.mp3',True)
+                self.wait_for(lambda:player.title=='second title' and player.state()['position']>.05)
+                self.assertEqual(player.queue.items,[str(folder/'second.mp3')])
+                self.assertFalse(player.queue.shuffle)
+                self.assertEqual(player.folder,str(folder))
                 with self.assertRaises(ValueError):player.play(root.parent,False)
             finally:player.close()
 

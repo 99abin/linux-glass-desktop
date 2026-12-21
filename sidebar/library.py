@@ -2,6 +2,10 @@
 from pathlib import Path
 import os
 import random
+import json
+import shutil
+import subprocess
+from functools import lru_cache
 
 AUDIO = {'.mp3','.m4a','.aac','.ogg','.oga','.opus','.flac','.wav','.wma','.aiff','.aif','.mp4','.webm'}
 
@@ -23,19 +27,54 @@ def tracks_in(folder, root):
                 tracks.append(str(path))
     return tracks
 
+@lru_cache(maxsize=2048)
+def _read_title(path, mtime, size):
+    probe=shutil.which('ffprobe')
+    if probe:
+        try:
+            result=subprocess.run([probe,'-v','error','-show_entries','format_tags=title',
+                                   '-of','json',path],capture_output=True,text=True,timeout=3,check=True)
+            tags=json.loads(result.stdout).get('format',{}).get('tags',{})
+            title=next((value.strip() for key,value in tags.items()
+                        if key.lower()=='title' and isinstance(value,str) and value.strip()),None)
+            if title:return title
+        except (OSError,subprocess.SubprocessError,ValueError):pass
+    return Path(path).stem
+
+def track_title(path):
+    path=Path(path)
+    try:
+        stat=path.stat()
+        return _read_title(str(path),stat.st_mtime_ns,stat.st_size)
+    except OSError:return path.stem
+
+def track_path(value, root):
+    path=Path(value).resolve(strict=True)
+    if not path.is_file() or path.suffix.lower() not in AUDIO or not path.is_relative_to(Path(root).resolve()):
+        raise ValueError('Choose an audio file inside ~/Music.')
+    return path
+
 def playlists(root):
     root=Path(root)
     if not root.is_dir():return []
     rows=[]
-    if any(p.is_file() and p.suffix.lower() in AUDIO for p in root.iterdir()):
-        rows.append({'name':'Music','path':str(root),'count':len(tracks_in(root,root))})
+    # Folders always precede loose songs, independently of their names.
     for folder in sorted(root.iterdir(),key=lambda p:p.name.casefold()):
         if folder.name.startswith('.') or not folder.is_dir():continue
         try:
             folder_path(folder,root)
-            rows.append({'name':folder.name,'path':str(folder),'count':len(tracks_in(folder,root))})
+            rows.append({'kind':'playlist','name':folder.name,'path':str(folder),
+                         'folder':str(folder),'count':len(tracks_in(folder,root))})
         except (OSError,ValueError):continue
-    return rows
+    songs=[]
+    for path in root.iterdir():
+        if path.name.startswith('.') or not path.is_file() or path.suffix.lower() not in AUDIO:continue
+        try:
+            track_path(path,root)
+            songs.append({'kind':'track','name':track_title(path),'path':str(path),
+                          'folder':str(root),'count':1})
+        except (OSError,ValueError):continue
+    return rows+sorted(songs,key=lambda row:row['name'].casefold())
 
 class Queue:
     def __init__(self):
