@@ -48,3 +48,5 @@ The app asks before closing a session with a foreground process. It uses GTK3/VT
 Ubuntu Dock itself is supplied by the OS, not copied into this repository. A compatible Dash to Dock installation can provide its schema on another GNOME 42 system.
 
 Updating an extension from its upstream distribution may replace local modifications. Keep this repository and reapply only on a compatible Shell version. A new installation creates another backup rather than deleting the previous one.
+
+The local [music sidebar](sidebar.md) adds right-edge playlists and a separate GStreamer playback service. It preserves the existing bar styles, disabled blur effects, and auto-hide settings.

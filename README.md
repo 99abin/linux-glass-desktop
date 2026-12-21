@@ -111,3 +111,7 @@ Custom code is GPL-3.0-or-later. Vendored extensions retain their upstream licen
 ### Optional: Add Music in Files
 
 A folder-specific **Add music** context-menu action for `~/Music` and its subfolders downloads YouTube videos/playlists as MP3, using a monochrome transparent GTK dialog with progress, cancellation and retry. See [installation and usage](docs/music.md). This has a separate installer and requires the `python3-nautilus` system package.
+
+### Right-edge music sidebar
+
+Reveal the monochrome glass music button from the right edge, hover it for `~/Music` playlists, and **click** a playlist's triangle for Play / Shuffle play. The current-track card moves left when playlists open. See [behavior, installation and playback controls](docs/sidebar.md).

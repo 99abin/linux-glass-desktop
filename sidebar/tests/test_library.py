@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from library import playlists, tracks_in, Queue
+
+class LibraryTests(unittest.TestCase):
+    def test_folders_formats_and_escape(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base=Path(temp);root=base/'Music';root.mkdir()
+            jazz=root/'Jazz';jazz.mkdir();(jazz/'Disc 1').mkdir()
+            (jazz/'a.mp3').write_bytes(b'');(jazz/'Disc 1/b.FLAC').write_bytes(b'')
+            (jazz/'notes.txt').write_text('ignored')
+            (root/'Empty').mkdir();(root/'.hidden').mkdir()
+            outside=base/'elsewhere';outside.mkdir();(outside/'secret.mp3').write_bytes(b'')
+            (root/'escaped').symlink_to(outside,target_is_directory=True)
+            (jazz/'escaped.mp3').symlink_to(outside/'secret.mp3')
+            rows=playlists(root)
+            self.assertEqual([(r['name'],r['count']) for r in rows],[('Empty',0),('Jazz',2)])
+            self.assertEqual(len(tracks_in(jazz,root)),2)
+            with self.assertRaises(ValueError):tracks_in(outside,root)
+    def test_queue_shuffle_and_repeat(self):
+        q=Queue();q.load(['a','b','c'])
+        self.assertEqual(q.current,'a')
+        q.advance();self.assertEqual(q.current,'b')
+        q.set_shuffle(True);self.assertEqual(q.current,'b');self.assertCountEqual(q.items,['a','b','c'])
+        q.set_shuffle(False);self.assertEqual(q.current,'b');self.assertEqual(q.items,['a','b','c'])
+        q.repeat='one';self.assertEqual(q.advance(eos=True),'b')
+        q.repeat='all';q.index=2;self.assertEqual(q.advance(),'a');self.assertEqual(q.advance(-1),'c')
+        q.repeat='off';self.assertIsNone(q.advance())
+
+if __name__=='__main__':unittest.main()

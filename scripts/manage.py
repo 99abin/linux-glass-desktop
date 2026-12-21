@@ -241,6 +241,11 @@ def install(paths, settings, terminal_only=False, wallpaper=False):
             favorites=list(dict.fromkeys('glass-terminal.desktop' if f in ['org.gnome.Terminal.desktop','gnome-terminal.desktop'] else f for f in favorites))
             tx.setting('org.gnome.shell','favorite-apps',variant(favorites))
         if not terminal_only:
+            music_service=paths.data/'glass-music-sidebar'
+            for name in ['library.py','service.py']:
+                tx.write(music_service/name,(ROOT/'sidebar'/name).read_text())
+            tx.write(paths.data/'dbus-1/services/org.abin.GlassMusic.service',
+                     '[D-BUS Service]\nName=org.abin.GlassMusic\nExec=/usr/bin/python3 '+shlex.quote(str(music_service/'service.py'))+'\n')
             for source in sorted((ROOT/'extensions').iterdir()):
                 if source.is_dir():tx.directory(source,paths.data/'gnome-shell/extensions'/source.name)
             for schema,values in json.loads((ROOT/'config/settings.json').read_text()).items():
@@ -266,6 +271,13 @@ def doctor(terminal_only=False):
     import gi
     gi.require_version('Gtk','3.0');gi.require_version('Vte','2.91')
     from gi.repository import Gtk, Vte  # noqa: F401
+    if not terminal_only:
+        gi.require_version('Gst','1.0')
+        from gi.repository import Gst
+        Gst.init(None)
+        for factory in ['playbin','autoaudiosink']:
+            if not Gst.ElementFactory.find(factory):
+                raise RuntimeError('Missing GStreamer playback plugin: '+factory)
     version=subprocess.check_output(['gnome-shell','--version'],text=True).strip() if shutil.which('gnome-shell') else 'GTK3/VTE terminal-only mode'
     if not terminal_only and os.environ.get('XDG_SESSION_TYPE')=='wayland':
         raise RuntimeError('The full animation/transparency profile targets X11. Use --terminal-only on Wayland until ported/tested.')

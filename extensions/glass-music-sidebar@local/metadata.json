@@ -1,0 +1,7 @@
+{
+  "uuid": "glass-music-sidebar@local",
+  "name": "Glass Music Sidebar",
+  "description": "Right-edge local Music playlists and playback controls with transparent monochrome glass panels.",
+  "shell-version": ["42"],
+  "version": 1
+}

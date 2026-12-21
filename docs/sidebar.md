@@ -1,0 +1,52 @@
+# Right-edge music sidebar
+
+Move the pointer to the right edge of the primary screen to reveal the music button. The tiny corner gaps keep the existing top bar and dock independent. The music button sits below the top bar. This extension does not reserve screen space or change the other bars.
+
+Hover the music button to open playlists. Hovering a playlist's triangle **does not open a menu**: click the triangle for **Play** and **Shuffle play**, then click the desired action. Click the three-dot button to open that playlist's folder in Files.
+
+While a track is loaded, revealing the sidebar also shows its title, seek slider, elapsed/total time, shuffle, previous, play/pause, next and repeat controls. Hover the music button and the playback card slides to the left of the playlist panel. Repeat cycles off → whole playlist → current track. Previous restarts a track after the first three seconds; otherwise it selects the previous track.
+
+Panels stay open while the pointer is over the music button, playback card, playlists, action menu or the small gaps between them. Leaving the whole group hides the panels after 650 ms; music continues. Returning to the right edge reveals the controls again. Overview and the lock screen hide the sidebar.
+
+## Music folders
+
+Each visible immediate subfolder of `~/Music` becomes a playlist. Its supported audio files are collected recursively, sorted by folder and filename. Empty playlist folders appear and report that they have no supported audio yet. If Music itself contains audio files, an additional **Music** entry gives access to the library, including nested music. Hidden folders and files outside Music reached through symbolic links are excluded.
+
+Playlists refresh whenever you open the playlist panel. Files added through the existing **Add music** action appear on the next refresh; changing files does not interrupt the current playback queue. Supported filename extensions include MP3, M4A/AAC, Ogg/Opus, FLAC and WAV; actual decoding depends on installed GStreamer codecs. Embedded track titles take priority over filenames.
+
+The UI uses the existing charcoal transparency and shaded reflection rim, with monochrome icons and no background blur. Playback runs in a separate Python/GStreamer session service so it survives hiding the sidebar or restarting GNOME Shell.
+
+## Install on another device
+
+Tested with GNOME Shell 42 on X11 / Ubuntu 22.04. From the repository:
+
+```bash
+sudo apt install python3-gi gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly gstreamer1.0-pulseaudio
+python3 sidebar/install.py
+```
+
+New GNOME extensions require discovery at Shell startup. On X11, use **Alt+F2**, type `r`, and press Enter; logging out and back in also works. The main full-desktop installer includes this sidebar and its service. Terminal-only installation does not install it.
+
+Installed locations:
+
+- `~/.local/share/gnome-shell/extensions/glass-music-sidebar@local/`: the native sidebar UI.
+- `~/.local/share/glass-music-sidebar/`: playback service and library indexer.
+- `~/.local/share/dbus-1/services/org.abin.GlassMusic.service`: session-bus activation; no root or background network service is required.
+
+Disable the UI with `gnome-extensions disable glass-music-sidebar@local`; this does not stop existing music. Pause first if desired. A service started by the sidebar exits at logout. The full desktop installer's backup/restore includes the sidebar files and the enabled-extension setting.
+
+For troubleshooting, `gnome-extensions info glass-music-sidebar@local` should show ENABLED. Playback diagnostics are available through the local session bus:
+
+```bash
+gdbus call --session --dest org.abin.GlassMusic --object-path /org/abin/GlassMusic --method org.abin.GlassMusic.GetState
+```
+
+That output contains local playlist paths and track titles; do not publish it without reviewing it.
+
+## Validation
+
+```bash
+python3 -m unittest discover -s sidebar/tests -v
+```
+
+Tests exercise folder indexing, nested tracks, symlink boundaries, shuffle/repeat queues, and real GStreamer MP3 title extraction, pause/resume, seeking and track changes. Test playback uses a silent sink. X11 input regions explicitly follow the reveal animations, keeping the visible panels clickable.
