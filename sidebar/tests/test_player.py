@@ -41,6 +41,12 @@ class PlaybackTests(unittest.TestCase):
                 self.assertEqual(player.queue.items,[str(folder/'second.mp3')])
                 self.assertFalse(player.queue.shuffle)
                 self.assertEqual(player.folder,str(folder))
+                player.restore({'track':str(folder/'second.mp3'),'folder':str(folder),
+                                'position':1.5,'status':'paused','shuffle':False,'repeat':'off'})
+                self.wait_for(lambda:player.pending_restore is None and player.state()['position']>=1.4)
+                self.assertEqual(player.status,'paused')
+                self.assertEqual(player.queue.current,str(folder/'second.mp3'))
+                self.assertEqual(len(player.queue.items),2)
                 with self.assertRaises(ValueError):player.play(root.parent,False)
             finally:player.close()
 

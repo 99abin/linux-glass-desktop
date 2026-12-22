@@ -16,6 +16,19 @@ def folder_path(value, root):
         raise ValueError('Choose a playlist inside ~/Music.')
     return path
 
+def added_time(path):
+    """Filesystem creation time, with modification time as the fallback."""
+    from gi.repository import Gio
+    try:
+        info=Gio.File.new_for_path(str(path)).query_info(
+            'time::created,time::created-usec,time::modified,time::modified-usec',
+            Gio.FileQueryInfoFlags.NONE,None)
+        key='time::created' if info.get_attribute_uint64('time::created') else 'time::modified'
+        return info.get_attribute_uint64(key)*1000000+info.get_attribute_uint32(key+'-usec')
+    except Exception:
+        try:return Path(path).stat().st_mtime_ns//1000
+        except OSError:return float('inf')
+
 def tracks_in(folder, root):
     folder=folder_path(folder, root)
     tracks=[]
@@ -25,7 +38,7 @@ def tracks_in(folder, root):
             path=Path(parent)/name
             if path.suffix.lower() in AUDIO and path.resolve().is_relative_to(Path(root).resolve()):
                 tracks.append(str(path))
-    return tracks
+    return sorted(tracks,key=lambda path:(added_time(path),path.casefold(),path))
 
 @lru_cache(maxsize=2048)
 def _read_title(path, mtime, size):

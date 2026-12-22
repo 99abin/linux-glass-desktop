@@ -13,6 +13,7 @@ PATH='/org/abin/GlassMusic'
 XML='''<node><interface name="org.abin.GlassMusic">
 <method name="GetState"><arg type="s" direction="out"/></method>
 <method name="Refresh"/>
+<method name="Restore"><arg type="s" direction="in"/></method>
 <method name="Play"><arg type="s" direction="in"/><arg type="b" direction="in"/></method>
 <method name="Toggle"/><method name="Next"/><method name="Previous"/>
 <method name="Seek"><arg type="d" direction="in"/></method>
@@ -28,7 +29,7 @@ class Player:
         Gst.init(None)
         self.root=Path(root or Path.home()/'Music')
         self.queue=Queue();self.rows=[];self.folder='';self.title='';self.artist='';self.error=''
-        self.status='stopped';self.connection=None;self.scanning=False;self.bad_tracks=0
+        self.status='stopped';self.connection=None;self.scanning=False;self.bad_tracks=0;self.pending_restore=None
         self.player=Gst.ElementFactory.make('playbin',None)
         if not self.player:raise RuntimeError('GStreamer playbin is not installed.')
         self.player.set_property('video-sink',Gst.ElementFactory.make('fakesink',None))
@@ -81,7 +82,23 @@ class Player:
         self.queue.load(items,shuffle);self.folder=str(folder);self.bad_tracks=0
         self.load_current()
 
+    def restore(self,snapshot):
+        """Restore a loaded song after a service update without playing other tracks."""
+        track=track_path(snapshot['track'],self.root)
+        folder=folder_path(snapshot['folder'],self.root)
+        items=tracks_in(folder,self.root)
+        if str(track) not in items:raise ValueError('The restored track is not in this playlist.')
+        self.queue.load(items,bool(snapshot.get('shuffle')))
+        self.queue.index=self.queue.items.index(str(track))
+        self.queue.repeat=snapshot.get('repeat') if snapshot.get('repeat') in ('off','all','one') else 'off'
+        self.folder=str(folder);self.title=track_title(track);self.artist='';self.error=''
+        self.player.set_state(Gst.State.NULL)
+        self.player.set_property('uri',track.as_uri())
+        self.pending_restore=(max(0,float(snapshot.get('position',0))),snapshot.get('status')=='playing')
+        self.status='paused';self.player.set_state(Gst.State.PAUSED);self.emit()
+
     def load_current(self):
+        self.pending_restore=None
         self.player.set_state(Gst.State.NULL)
         self.title=track_title(self.queue.current);self.artist='';self.error=''
         self.player.set_property('uri',Path(self.queue.current).as_uri())
@@ -126,7 +143,12 @@ class Player:
             ok,artist=tags.get_string('artist')
             if ok:self.artist=artist
             self.emit()
-        elif message.type==Gst.MessageType.ASYNC_DONE:self.emit()
+        elif message.type==Gst.MessageType.ASYNC_DONE:
+            if self.pending_restore:
+                seconds,playing=self.pending_restore;self.pending_restore=None
+                self.seek(seconds)
+                if playing:self.player.set_state(Gst.State.PLAYING);self.status='playing'
+            self.emit()
 
     def dispatch(self,connection,sender,path,interface,method,parameters,invocation):
         try:
@@ -135,6 +157,7 @@ class Player:
                 invocation.return_value(GLib.Variant('(s)',(json.dumps(self.state()),)));return
             if method=='Refresh':self.refresh()
             elif method=='Play':self.play(*args)
+            elif method=='Restore':self.restore(json.loads(args[0]))
             elif method=='Toggle':self.toggle()
             elif method=='Next':self.next()
             elif method=='Previous':self.next(-1)

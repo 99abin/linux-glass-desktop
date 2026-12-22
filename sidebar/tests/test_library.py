@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
 import subprocess
+import time
+from unittest.mock import patch
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -34,6 +36,18 @@ class LibraryTests(unittest.TestCase):
             self.assertEqual(rows[1]['folder'],str(root))
             self.assertEqual(rows[1]['path'],str(root/'z filename.mp3'))
             self.assertNotIn('Music',[row['name'] for row in rows])
+
+    def test_oldest_added_across_nested_folders(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);nested=root/'A directory';nested.mkdir()
+            first=root/'Z oldest.mp3';first.write_bytes(b'');time.sleep(.02)
+            second=nested/'B middle.mp3';second.write_bytes(b'');time.sleep(.02)
+            third=root/'A newest.mp3';third.write_bytes(b'')
+            self.assertEqual(tracks_in(root,root),[str(first),str(second),str(third)])
+            # On filesystems without birth time, the modification-time fallback
+            # still orders all folders together, independently of filename order.
+            with patch('library.added_time',side_effect=lambda p:{str(first):20,str(second):10,str(third):30}[str(p)]):
+                self.assertEqual(tracks_in(root,root),[str(second),str(first),str(third)])
 
     def test_queue_shuffle_and_repeat(self):
         q=Queue();q.load(['a','b','c'])
