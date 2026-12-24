@@ -61,3 +61,11 @@
 }
 .popup-sub-menu .popup-menu-item:insensitive { color: rgba(245, 246, 250, 0.40); }
 /* END CODEX DARK POWER SUBMENUS */
+
+/* BEGIN CODEX CHARGING INDICATOR */
+#panel .power-status .glass-charging-indicator {
+  icon-size: 16px;
+  color: #ffffff;
+  margin-left: 3px;
+}
+/* END CODEX CHARGING INDICATOR */

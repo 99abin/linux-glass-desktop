@@ -1,6 +1,6 @@
 /* Compact top-right layout for GNOME Shell 42 / Hide Top Bar 114. */
 'use strict';
-const {GLib, St, Clutter, Shell} = imports.gi;
+const {GLib, Gio, St, Clutter, Shell, UPowerGlib: UPower} = imports.gi;
 const Main = imports.ui.main;
 const ExtensionUtils = imports.misc.extensionUtils;
 const Me = ExtensionUtils.getCurrentExtension();
@@ -14,6 +14,7 @@ let saved = null;
 let lastOnEdge = false;
 let resizeSignals = [];
 let placements = [];
+let chargingIndicator = null;
 
 function geometry() {
     const monitor = Main.layoutManager.primaryMonitor;
@@ -60,6 +61,29 @@ function onPointer(x, y) {
     // The native manager watches pointer leave and holds open active menus.
 }
 
+function attachChargingIndicator() {
+    const aggregate = Main.panel.statusArea.aggregateMenu;
+    const power = aggregate && aggregate._power;
+    if (!power || !power._proxy)
+        return;
+    const proxy = power._proxy;
+    chargingIndicator = new St.Icon({
+        gicon: new Gio.FileIcon({file: Gio.File.new_for_path(`${Me.path}/charging-symbolic.svg`)}),
+        style_class: 'glass-charging-indicator',
+        icon_size: 16,
+        y_align: Clutter.ActorAlign.CENTER,
+        accessible_name: 'Battery charging',
+        visible: false,
+    });
+    power.add_child(chargingIndicator);
+    const syncCharging = () => {
+        chargingIndicator.visible = !!proxy.IsPresent && proxy.State === UPower.DeviceState.CHARGING;
+        queueGeometry();
+    };
+    resizeSignals.push([proxy, proxy.connect('g-properties-changed', syncCharging)]);
+    syncCharging();
+}
+
 function enable() {
     if (manager)
         return;
@@ -95,6 +119,7 @@ function enable() {
     for (const actor of [Main.panel._leftBox, Main.panel._centerBox, Main.panel._rightBox])
         resizeSignals.push([actor, actor.connect('notify::width', queueGeometry)]);
     resizeSignals.push([Main.panel, Main.panel.connect('style-changed', queueGeometry)]);
+    attachChargingIndicator();
     const tracker = Shell.WindowTracker.get_default();
     resizeSignals.push([tracker, tracker.connect('notify::focus-app', queueGeometry)]);
     edgeSensor = new St.Widget({
@@ -126,6 +151,10 @@ function disable() {
         try { actor.disconnect(id); } catch (_) { }
     }
     resizeSignals = [];
+    if (chargingIndicator) {
+        chargingIndicator.destroy();
+        chargingIndicator = null;
+    }
     if (edgeSensor) {
         Main.layoutManager.removeChrome(edgeSensor);
         edgeSensor.destroy();

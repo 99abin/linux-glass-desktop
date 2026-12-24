@@ -50,3 +50,5 @@ Ubuntu Dock itself is supplied by the OS, not copied into this repository. A com
 Updating an extension from its upstream distribution may replace local modifications. Keep this repository and reapply only on a compatible Shell version. A new installation creates another backup rather than deleting the previous one.
 
 The local [music sidebar](sidebar.md) adds right-edge playlists and a separate GStreamer playback service. It preserves the existing bar styles, disabled blur effects, and auto-hide settings.
+
+A monochrome lightning bolt appears beside the battery percentage while UPower reports active charging. It updates automatically when charging starts or stops and does not restore the hidden battery glyph.
