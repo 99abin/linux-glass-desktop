@@ -19,6 +19,8 @@ class Sidebar {
         this._actors = [];
         this._signature = '';
         this._revealed = false;
+        this._hiding = false;
+        this._hideSerial = 0;
         this._listOpen = false;
         this._menuPath = null;
         this._lastInside = 0;
@@ -29,7 +31,7 @@ class Sidebar {
             reactive: true, can_focus: true, track_hover: true, accessible_name: 'Music playlists',
             child: new St.Icon({gicon: new Gio.FileIcon({file: Gio.File.new_for_path(`${Me.path}/icons/music-note.svg`)}), icon_size: 30})}));
         this._icon.connect('notify::hover', () => {
-            if (this._icon.hover) this._openPlaylists();
+            if (this._icon.hover && !this._hiding) this._openPlaylists();
         });
         this._icon.connect('clicked', () => this._openPlaylists());
         this._list = this._chrome(new St.BoxLayout({vertical: true,
@@ -103,9 +105,12 @@ class Sidebar {
         }
         this._edge = this._chrome(new St.Widget({reactive: true, opacity: 0, track_hover: true}));
         this._edge.connect('enter-event', () => { this._show(); return Clutter.EVENT_PROPAGATE; });
-        this._monitorSignal = Main.layoutManager.connect('monitors-changed', () => this._layout());
+        this._monitorSignal = Main.layoutManager.connect('monitors-changed', () => {
+            this._hide(true);
+            this._layout();
+        });
         this._lockSignal = Main.sessionMode.connect('updated', () => {
-            if (Main.sessionMode.isLocked) this._hide();
+            if (Main.sessionMode.isLocked) this._hide(true);
         });
         this._subscription = Gio.DBus.session.signal_subscribe(NAME, NAME, 'Changed', PATH, null,
             Gio.DBusSignalFlags.NONE, (connection, sender, path, iface, signal, values) => {
@@ -113,7 +118,7 @@ class Sidebar {
             });
         this._call('GetState');
         this._layout();
-        this._hide();
+        this._hide(true);
         this._poll = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 80, () => this._pointer());
     }
 
@@ -148,6 +153,7 @@ class Sidebar {
 
     _receive(raw) {
         try { this._state = JSON.parse(raw); } catch (_) { return; }
+        if (this._hiding) return;
         const signature = JSON.stringify(this._state.playlists || []);
         if (signature !== this._signature) {
             this._signature = signature;
@@ -168,6 +174,7 @@ class Sidebar {
         this._repeat.accessible_name = `Repeat ${this._state.repeat}`;
         if (this._state.error) this._notice(this._state.error);
         else this._error.hide();
+        if (this._hiding) return;
         if (this._revealed && this._state.active) this._card.show();
         else this._card.hide();
         this._layout();
@@ -245,6 +252,7 @@ class Sidebar {
     }
 
     _layout(animate = false) {
+        if (this._hiding) return;
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return;
         const size = 56;
@@ -277,6 +285,21 @@ class Sidebar {
         if (this._dead || Main.sessionMode.isLocked || Main.overview.visible) return;
         this._lastInside = GLib.get_monotonic_time();
         if (this._revealed) return;
+        if (this._hiding) {
+            // Reverse an unfinished exit without letting its old completion
+            // callback hide panels that have just been reopened.
+            this._hideSerial++;
+            this._hiding = false;
+            this._revealed = true;
+            this._cardTargetX = null;
+            for (const actor of [this._icon, this._list, this._card, this._menu]) actor.remove_all_transitions();
+            this._layout();
+            for (const actor of [this._icon, this._list, this._card, this._menu]) {
+                if (actor.visible) actor.ease({translation_x: 0, opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            }
+            this._call('GetState');
+            return;
+        }
         this._revealed = true;
         this._icon.show();
         this._icon.translation_x = 72;
@@ -290,11 +313,41 @@ class Sidebar {
         this._call('GetState');
     }
 
-    _hide() {
+    _hide(immediate = false) {
+        if (!immediate && (!this._revealed || this._hiding)) return;
+        const serial = ++this._hideSerial;
+        const actors = [this._icon, this._list, this._card, this._menu];
+        const finish = () => {
+            if (this._dead || serial !== this._hideSerial) return;
+            for (const actor of actors) {
+                actor.remove_all_transitions();
+                actor.hide();
+                actor.translation_x = 0;
+                actor.opacity = 255;
+            }
+            this._hiding = false;
+            this._listOpen = false;
+            this._closeMenu();
+            this._cardTargetX = null;
+        };
         this._revealed = false;
-        this._listOpen = false;
-        this._closeMenu();
-        for (const actor of [this._icon, this._list, this._card]) actor.hide();
+        const visible = actors.filter(actor => actor.visible);
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (immediate || !monitor || !visible.length) {
+            finish();
+            return;
+        }
+        this._hiding = true;
+        this._hidePointer = global.get_pointer().slice(0, 2);
+        const left = Math.min(...visible.map(actor => actor.get_transformed_position()[0]));
+        const distance = monitor.x + monitor.width - left + 16;
+        let remaining = visible.length;
+        for (const actor of visible) {
+            actor.remove_all_transitions();
+            actor.ease({translation_x: actor.translation_x + distance,
+                duration: 260, mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                onComplete: () => { if (--remaining === 0) finish(); }});
+        }
     }
 
     _inside(actor, x, y, padding = 10) {
@@ -306,13 +359,15 @@ class Sidebar {
 
     _pointer() {
         if (this._dead) return GLib.SOURCE_REMOVE;
-        if (Main.sessionMode.isLocked || Main.overview.visible) { this._hide(); return GLib.SOURCE_CONTINUE; }
+        if (Main.sessionMode.isLocked || Main.overview.visible) { this._hide(true); return GLib.SOURCE_CONTINUE; }
         const [x, y] = global.get_pointer();
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) return GLib.SOURCE_CONTINUE;
         const edge = x >= monitor.x + monitor.width - 2 && x < monitor.x + monitor.width &&
             y >= monitor.y + 6 && y < monitor.y + monitor.height - 6;
         if (edge) this._show();
+        if (this._hiding && (x !== this._hidePointer[0] || y !== this._hidePointer[1]) &&
+            [this._icon, this._list, this._card, this._menu].some(actor => this._inside(actor, x, y, 0))) this._show();
         if (this._revealed) {
             if (!this._listOpen && this._inside(this._icon, x, y, 0)) this._openPlaylists();
             const inside = edge || [this._icon, this._list, this._card, this._menu].some(actor => this._inside(actor, x, y));
@@ -324,6 +379,7 @@ class Sidebar {
 
     disable() {
         this._dead = true;
+        this._hideSerial++;
         if (this._poll) GLib.source_remove(this._poll);
         if (this._seekTimer) GLib.source_remove(this._seekTimer);
         if (this._subscription) Gio.DBus.session.signal_unsubscribe(this._subscription);
