@@ -266,7 +266,9 @@ class Sidebar {
         const x = this._listOpen ? iconX - 608 : iconX - 314;
         if (this._cardTargetX !== x) {
             this._cardTargetX = x;
-            this._card.remove_all_transitions();
+            // Repositioning must not cancel the independent fade-in. Paused
+            // playback has no periodic tick to mask a card stuck at opacity 0.
+            this._card.remove_transition('x');
             if (animate && this._card.visible) this._card.ease({x, duration: 220, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             else this._card.set_x(x);
         }
@@ -301,6 +303,8 @@ class Sidebar {
             return;
         }
         this._revealed = true;
+        // Establish the geometry before starting visibility animations.
+        this._layout();
         this._icon.show();
         this._icon.translation_x = 72;
         this._icon.ease({translation_x: 0, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
@@ -309,7 +313,6 @@ class Sidebar {
             this._card.opacity = 0;
             this._card.ease({opacity: 255, duration: 200});
         }
-        this._layout();
         this._call('GetState');
     }
 

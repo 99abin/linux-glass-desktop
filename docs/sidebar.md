@@ -6,7 +6,7 @@ Hover the music button to open the music list. Playlist folders appear first wit
 
 While a track is loaded, revealing the sidebar also shows its title, seek slider, elapsed/total time, shuffle, previous, play/pause, next and repeat controls. Hover the music button and the playback card slides to the left of the playlist panel. Repeat cycles off → whole playlist → current track. Previous restarts a track after the first three seconds; otherwise it selects the previous track.
 
-Panels stay open while the pointer is over the music button, playback card, playlists, action menu or the small gaps between them. Leaving the whole group waits 650 ms, then slides all visible panels together off the right edge over 260 ms; music continues. Returning during the slide reverses it smoothly. Returning to the right edge reveals the controls again. Overview and the lock screen hide the sidebar.
+Panels stay open while the pointer is over the music button, playback card, playlists, action menu or the small gaps between them. Leaving the whole group waits 650 ms, then slides all visible panels together off the right edge over 260 ms; music continues. Returning during the slide reverses it smoothly. Returning to the right edge reveals the controls again, including when playback is paused. Hiding the sidebar retains the loaded playlist, current track, playback position, shuffle and repeat settings; press Play in the playback card to resume from that position. Overview and the lock screen hide the sidebar.
 
 ## Music folders
 
@@ -47,6 +47,7 @@ That output contains local playlist paths and track titles; do not publish it wi
 
 ```bash
 python3 -m unittest discover -s sidebar/tests -v
+node sidebar/tests/test_sidebar_transitions.js
 ```
 
-Tests exercise folder indexing, nested tracks, symlink boundaries, shuffle/repeat queues, and real GStreamer MP3 title extraction, pause/resume, seeking and track changes. Test playback uses a silent sink. X11 input regions explicitly follow the reveal animations, keeping the visible panels clickable.
+Tests exercise folder indexing, nested tracks, symlink boundaries, shuffle/repeat queues, and real GStreamer MP3 title extraction, pause/resume, seeking and track changes. Test playback uses a silent sink. Transition regression checks cover reopening paused playback and moving the card during its fade-in. X11 input regions explicitly follow the reveal animations, keeping the visible panels clickable.
