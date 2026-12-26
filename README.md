@@ -114,7 +114,7 @@ A folder-specific **Add music** context-menu action for `~/Music` and its subfol
 
 ### Right-edge music sidebar
 
-Reveal the monochrome glass music button from the right edge, hover it for `~/Music` playlists, and **click** a playlist's triangle for Play / Shuffle play. The current-track card moves left when playlists open. See [behavior, installation and playback controls](docs/sidebar.md).
+Reveal the monochrome glass music button from the right edge, hover it for `~/Music` playlists, and **click** a playlist's triangle for Play / Shuffle play. Three-dot buttons open a song list with Add Music and song counts; choose any song to start there. The current-track card moves left as panels open. See [behavior, installation and playback controls](docs/sidebar.md).
 
 ### Optional: DOCX → PDF in Files
 

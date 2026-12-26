@@ -22,6 +22,9 @@ class Sidebar {
         this._hiding = false;
         this._hideSerial = 0;
         this._listOpen = false;
+        this._detailsOpen = false;
+        this._detailPath = null;
+        this._detailRequest = 0;
         this._menuPath = null;
         this._lastInside = 0;
         this._seekTimer = 0;
@@ -46,6 +49,33 @@ class Sidebar {
         this._error.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
         this._list.add_child(this._error);
         this._error.hide();
+        this._details = this._chrome(new St.BoxLayout({vertical: true,
+            style_class: 'glass-music-surface glass-music-details', reactive: true, track_hover: true}));
+        const detailHeader = new St.BoxLayout({style_class: 'glass-music-detail-header'});
+        this._addMusic = this._button('list-add-symbolic', 'Add music to this playlist', () => {
+            if (this._detailFolder) {
+                this._call('AddMusic', new GLib.Variant('(s)', [this._detailFolder]));
+                this._hide();
+            }
+        });
+        this._addMusic.child.gicon = new Gio.FileIcon({file: Gio.File.new_for_path(`${Me.path}/icons/music-add.svg`)});
+        detailHeader.add_child(this._addMusic);
+        this._detailTitle = new St.Label({text: '', x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER, style_class: 'glass-music-detail-title'});
+        this._detailTitle.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        detailHeader.add_child(this._detailTitle);
+        const count = new St.BoxLayout({style_class: 'glass-music-count', y_align: Clutter.ActorAlign.CENTER});
+        this._detailCount = new St.Label({text: '0', y_align: Clutter.ActorAlign.CENTER});
+        count.add_child(this._detailCount);
+        count.add_child(new St.Icon({icon_name: 'audio-x-generic-symbolic', icon_size: 14,
+            y_align: Clutter.ActorAlign.CENTER}));
+        detailHeader.add_child(count);
+        this._details.add_child(detailHeader);
+        this._detailRows = new St.BoxLayout({vertical: true});
+        const detailScroll = new St.ScrollView({style_class: 'glass-music-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER, vscrollbar_policy: St.PolicyType.AUTOMATIC});
+        detailScroll.add_actor(this._detailRows);
+        this._details.add_child(detailScroll);
         this._card = this._chrome(new St.BoxLayout({vertical: true,
             style_class: 'glass-music-surface glass-music-card', reactive: true, track_hover: true}));
         this._title = new St.Label({text: '', style_class: 'glass-music-title'});
@@ -139,14 +169,19 @@ class Sidebar {
         return button;
     }
 
-    _call(method, parameters = null) {
+    _call(method, parameters = null, done = null) {
         Gio.DBus.session.call(NAME, PATH, NAME, method, parameters, null,
-            Gio.DBusCallFlags.NONE, 10000, null, (connection, result) => {
+            Gio.DBusCallFlags.NONE, method === 'GetPlaylist' ? 60000 : 10000, null, (connection, result) => {
                 try {
                     const response = connection.call_finish(result);
-                    if (!this._dead && method === 'GetState') this._receive(response.deep_unpack()[0]);
+                    if (this._dead) return;
+                    if (method === 'GetState') this._receive(response.deep_unpack()[0]);
+                    else if (done) done(response.deep_unpack(), null);
                 } catch (error) {
-                    if (!this._dead) this._notice(error.message.replace(/^GDBus.Error:[^:]+:\s*/, ''));
+                    if (!this._dead) {
+                        if (done) done(null, error);
+                        else this._notice(error.message.replace(/^GDBus.Error:[^:]+:\s*/, ''));
+                    }
                 }
             });
     }
@@ -199,9 +234,8 @@ class Sidebar {
             const name = new St.Label({text: playlist.name, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
             name.clutter_text.ellipsize = Pango.EllipsizeMode.END;
             row.add_child(name);
-            row.add_child(this._button('view-more-symbolic', `Open ${playlist.name} folder`, () => {
-                this._call('OpenFolder', new GLib.Variant('(s)', [playlist.folder || playlist.path]));
-                this._hide();
+            row.add_child(this._button('view-more-symbolic', `Show songs in ${playlist.name}`, () => {
+                this._openDetails(playlist);
             }));
             const play = this._button('media-playback-start-symbolic', `${single ? 'Play' : 'Play options for'} ${playlist.name}`, () => {
                 if (single) {
@@ -222,6 +256,67 @@ class Sidebar {
             row.add_child(play);
             this._rows.add_child(row);
         });
+    }
+
+    _openDetails(playlist) {
+        if (this._detailsOpen && this._detailPath === playlist.path) {
+            this._closeDetails();
+            return;
+        }
+        this._detailsOpen = true;
+        this._detailPath = playlist.path;
+        this._detailFolder = playlist.folder || playlist.path;
+        this._detailTitle.text = playlist.name;
+        this._detailCount.text = String(playlist.count || 0);
+        this._detailRows.destroy_all_children();
+        this._detailRows.add_child(new St.Label({text: 'Loading songs…', style_class: 'glass-music-empty'}));
+        this._details.opacity = 0;
+        this._details.show();
+        this._layout(true);
+        this._details.ease({opacity: 255, duration: 160});
+        const request = ++this._detailRequest;
+        this._call('GetPlaylist', new GLib.Variant('(s)', [playlist.path]), (values, error) => {
+            if (this._dead || request !== this._detailRequest || !this._detailsOpen) return;
+            this._detailRows.destroy_all_children();
+            let data;
+            try {
+                if (error) throw error;
+                data = JSON.parse(values[0]);
+            } catch (failure) {
+                const label = new St.Label({text: failure.message.slice(0, 160), style_class: 'glass-music-empty'});
+                label.clutter_text.line_wrap = true;
+                this._detailRows.add_child(label);
+                return;
+            }
+            this._detailFolder = data.folder;
+            this._detailTitle.text = data.name;
+            this._detailCount.text = String(data.count);
+            if (!data.tracks.length) this._detailRows.add_child(new St.Label({
+                text: 'No songs yet. Use Add music above.', style_class: 'glass-music-empty'}));
+            for (const track of data.tracks) {
+                const row = new St.BoxLayout({style_class: 'glass-music-playlist-row'});
+                const title = new St.Label({text: track.title, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+                title.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+                row.add_child(title);
+                row.add_child(this._button('media-playback-start-symbolic', `Play ${track.title}`, () => {
+                    this._closeMenu();
+                    if (data.kind === 'playlist') this._call('PlayFrom', new GLib.Variant('(ss)', [data.folder, track.path]));
+                    else this._call('Play', new GLib.Variant('(sb)', [track.path, false]));
+                }));
+                this._detailRows.add_child(row);
+            }
+        });
+    }
+
+    _closeDetails() {
+        this._detailRequest++;
+        this._detailsOpen = false;
+        this._detailPath = null;
+        this._detailFolder = null;
+        this._details.hide();
+        this._details.translation_x = 0;
+        this._details.opacity = 255;
+        if (this._revealed) this._layout(true);
     }
 
     _seek() {
@@ -262,8 +357,12 @@ class Sidebar {
         this._icon.set_position(iconX, top);
         this._list.set_width(280);
         this._list.set_position(iconX - 294, top);
+        const detailWidth = Math.min(320, Math.max(220, monitor.width - 730));
+        const detailX = iconX - 294 - 14 - detailWidth;
+        this._details.set_width(detailWidth);
+        this._details.set_position(detailX, top);
         this._card.set_width(300);
-        const x = this._listOpen ? iconX - 608 : iconX - 314;
+        const x = this._detailsOpen ? detailX - 314 : (this._listOpen ? iconX - 608 : iconX - 314);
         if (this._cardTargetX !== x) {
             this._cardTargetX = x;
             // Repositioning must not cancel the independent fade-in. Paused
@@ -294,9 +393,9 @@ class Sidebar {
             this._hiding = false;
             this._revealed = true;
             this._cardTargetX = null;
-            for (const actor of [this._icon, this._list, this._card, this._menu]) actor.remove_all_transitions();
+            for (const actor of [this._icon, this._list, this._details, this._card, this._menu]) actor.remove_all_transitions();
             this._layout();
-            for (const actor of [this._icon, this._list, this._card, this._menu]) {
+            for (const actor of [this._icon, this._list, this._details, this._card, this._menu]) {
                 if (actor.visible) actor.ease({translation_x: 0, opacity: 255, duration: 200, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
             }
             this._call('GetState');
@@ -319,7 +418,7 @@ class Sidebar {
     _hide(immediate = false) {
         if (!immediate && (!this._revealed || this._hiding)) return;
         const serial = ++this._hideSerial;
-        const actors = [this._icon, this._list, this._card, this._menu];
+        const actors = [this._icon, this._list, this._details, this._card, this._menu];
         const finish = () => {
             if (this._dead || serial !== this._hideSerial) return;
             for (const actor of actors) {
@@ -330,6 +429,7 @@ class Sidebar {
             }
             this._hiding = false;
             this._listOpen = false;
+            this._closeDetails();
             this._closeMenu();
             this._cardTargetX = null;
         };
@@ -370,10 +470,10 @@ class Sidebar {
             y >= monitor.y + 6 && y < monitor.y + monitor.height - 6;
         if (edge) this._show();
         if (this._hiding && (x !== this._hidePointer[0] || y !== this._hidePointer[1]) &&
-            [this._icon, this._list, this._card, this._menu].some(actor => this._inside(actor, x, y, 0))) this._show();
+            [this._icon, this._list, this._details, this._card, this._menu].some(actor => this._inside(actor, x, y, 0))) this._show();
         if (this._revealed) {
             if (!this._listOpen && this._inside(this._icon, x, y, 0)) this._openPlaylists();
-            const inside = edge || [this._icon, this._list, this._card, this._menu].some(actor => this._inside(actor, x, y));
+            const inside = edge || [this._icon, this._list, this._details, this._card, this._menu].some(actor => this._inside(actor, x, y));
             if (inside) this._lastInside = GLib.get_monotonic_time();
             else if (GLib.get_monotonic_time() - this._lastInside > 650000) this._hide();
         }
@@ -382,6 +482,7 @@ class Sidebar {
 
     disable() {
         this._dead = true;
+        this._detailRequest++;
         this._hideSerial++;
         if (this._poll) GLib.source_remove(this._poll);
         if (this._seekTimer) GLib.source_remove(this._seekTimer);

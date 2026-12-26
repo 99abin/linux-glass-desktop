@@ -89,6 +89,17 @@ def playlists(root):
         except (OSError,ValueError):continue
     return rows+sorted(songs,key=lambda row:row['name'].casefold())
 
+def playlist_details(value,root):
+    target=Path(value)
+    if target.is_file():
+        track=track_path(target,root)
+        paths=[str(track)];folder=track.parent;name=track_title(track);kind='track'
+    else:
+        folder=folder_path(target,root)
+        paths=tracks_in(folder,root);name=folder.name;kind='playlist'
+    return {'path':str(target.resolve()),'folder':str(folder),'name':name,'kind':kind,
+            'count':len(paths),'tracks':[{'path':path,'title':track_title(path)} for path in paths]}
+
 class Queue:
     def __init__(self):
         self.original=[];self.items=[];self.index=0;self.shuffle=False;self.repeat='off'

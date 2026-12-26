@@ -17,6 +17,40 @@ class PlaybackTests(unittest.TestCase):
             time.sleep(.01)
         self.fail('Timed out waiting for playback state')
 
+    def test_start_at_selected_song_and_add_music_destination(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'Music';folder=root/'Playlist';folder.mkdir(parents=True)
+            for name in ['first','second','third']:
+                subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','anullsrc=r=44100:cl=stereo',
+                                '-t','5','-metadata','title='+name,str(folder/(name+'.mp3'))],check=True)
+            outside=root/'Other';outside.mkdir();outsider=outside/'unrelated.mp3';outsider.write_bytes(b'')
+            player=Player(root,silent=True)
+            try:
+                from library import tracks_in,playlist_details
+                items=tracks_in(folder,root)
+                data=playlist_details(folder,root)
+                self.assertEqual(data['count'],3)
+                self.assertEqual([t['path'] for t in data['tracks']],items)
+                self.assertEqual([t['title'] for t in data['tracks']],['first','second','third'])
+                player.play_from(folder,items[1])
+                self.wait_for(lambda:player.state()['position']>.05)
+                self.assertEqual(player.queue.index,1)
+                self.assertEqual(player.queue.items,items)
+                self.assertFalse(player.queue.shuffle)
+                player.next();self.assertEqual(player.queue.current,items[2])
+                current=player.queue.current
+                with self.assertRaises(ValueError):player.play_from(folder,outsider)
+                self.assertEqual(player.queue.current,current)
+                single=playlist_details(items[1],root)
+                self.assertEqual(single['kind'],'track');self.assertEqual(single['count'],1)
+                home=Path(tmp)/'home';app=home/'.local/share/glass-add-music/app.py'
+                app.parent.mkdir(parents=True);app.write_text('# test placeholder')
+                with patch('service.Path.home',return_value=home),patch('service.subprocess.Popen') as launch:
+                    player.add_music(folder)
+                    self.assertEqual(launch.call_args.args[0],['/usr/bin/python3',str(app),'--folder',str(folder)])
+            finally:player.close()
+
     def test_mp3_title_pause_seek_and_queue(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);folder=root/'Playlist';folder.mkdir()

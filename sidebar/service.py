@@ -3,16 +3,20 @@
 from pathlib import Path
 import json
 import threading
+import subprocess
 import gi
 gi.require_version('Gst','1.0')
 from gi.repository import Gio, GLib, Gst
-from library import Queue, folder_path, playlists, tracks_in, track_path, track_title
+from library import Queue, folder_path, playlists, tracks_in, track_path, track_title, playlist_details
 
 NAME='org.abin.GlassMusic'
 PATH='/org/abin/GlassMusic'
 XML='''<node><interface name="org.abin.GlassMusic">
 <method name="GetState"><arg type="s" direction="out"/></method>
 <method name="Refresh"/>
+<method name="GetPlaylist"><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
+<method name="PlayFrom"><arg type="s" direction="in"/><arg type="s" direction="in"/></method>
+<method name="AddMusic"><arg type="s" direction="in"/></method>
 <method name="Restore"><arg type="s" direction="in"/></method>
 <method name="Play"><arg type="s" direction="in"/><arg type="b" direction="in"/></method>
 <method name="Toggle"/><method name="Next"/><method name="Previous"/>
@@ -46,7 +50,8 @@ class Player:
 
     def state(self):
         return {'playlists':self.rows,'status':self.status,'active':bool(self.queue.current),
-                'title':self.title,'artist':self.artist,'folder':self.folder,
+                'title':self.title,'artist':self.artist,'folder':self.folder,'track':self.queue.current,
+                'single':len(self.queue.items)==1,
                 'position':self.seconds(self.player.query_position),'duration':self.seconds(self.player.query_duration),
                 'shuffle':self.queue.shuffle,'repeat':self.queue.repeat,'error':self.error,'scanning':self.scanning}
 
@@ -82,11 +87,40 @@ class Player:
         self.queue.load(items,shuffle);self.folder=str(folder);self.bad_tracks=0
         self.load_current()
 
+    def play_from(self,folder,selected):
+        folder=folder_path(folder,self.root)
+        selected=str(track_path(selected,self.root))
+        items=tracks_in(folder,self.root)
+        # Validate membership before replacing any currently playing queue.
+        index=next((i for i,path in enumerate(items) if str(Path(path).resolve())==selected),None)
+        if index is None:raise ValueError('That song is not in this playlist.')
+        self.queue.load(items,False);self.queue.index=index
+        self.folder=str(folder);self.bad_tracks=0
+        self.load_current()
+
+    def add_music(self,folder):
+        folder=folder_path(folder,self.root)
+        app=Path.home()/'.local/share/glass-add-music/app.py'
+        if not app.is_file():raise RuntimeError('Install the Add Music action first.')
+        subprocess.Popen(['/usr/bin/python3',str(app),'--folder',str(folder)],
+                         start_new_session=True,close_fds=True)
+
+    def get_playlist_async(self,target,invocation):
+        def finish(data,error):
+            if error:invocation.return_dbus_error(NAME+'.Error',error)
+            else:invocation.return_value(GLib.Variant('(s)',(json.dumps(data),)))
+            return False
+        def work():
+            try:data=playlist_details(target,self.root)
+            except Exception as exc:GLib.idle_add(finish,None,str(exc))
+            else:GLib.idle_add(finish,data,None)
+        threading.Thread(target=work,daemon=True).start()
+
     def restore(self,snapshot):
         """Restore a loaded song after a service update without playing other tracks."""
         track=track_path(snapshot['track'],self.root)
         folder=folder_path(snapshot['folder'],self.root)
-        items=tracks_in(folder,self.root)
+        items=[str(track)] if snapshot.get('single') else tracks_in(folder,self.root)
         if str(track) not in items:raise ValueError('The restored track is not in this playlist.')
         self.queue.load(items,bool(snapshot.get('shuffle')))
         self.queue.index=self.queue.items.index(str(track))
@@ -155,8 +189,12 @@ class Player:
             args=parameters.unpack()
             if method=='GetState':
                 invocation.return_value(GLib.Variant('(s)',(json.dumps(self.state()),)));return
+            if method=='GetPlaylist':
+                self.get_playlist_async(args[0],invocation);return
             if method=='Refresh':self.refresh()
             elif method=='Play':self.play(*args)
+            elif method=='PlayFrom':self.play_from(*args)
+            elif method=='AddMusic':self.add_music(*args)
             elif method=='Restore':self.restore(json.loads(args[0]))
             elif method=='Toggle':self.toggle()
             elif method=='Next':self.next()

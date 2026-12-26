@@ -53,9 +53,9 @@ vm.runInContext(fs.readFileSync(source, 'utf8') + '\nglobalThis.TestSidebar = Si
 function fixture() {
     const sidebar = new context.TestSidebar();
     Object.assign(sidebar, {_dead: false, _revealed: false, _hiding: false,
-        _hideSerial: 0, _listOpen: false, _cardTargetX: null,
+        _hideSerial: 0, _listOpen: false, _detailsOpen: false, _detailRequest: 0, _cardTargetX: null,
         _icon: new Actor(), _card: new Actor(), _list: new Actor(),
-        _menu: new Actor(), _edge: new Actor(), calls: [],
+        _menu: new Actor(), _details: new Actor(), _edge: new Actor(), calls: [],
         _state: {active: true, status: 'paused', position: 100.06, title: 'Test song',
             folder: '/example/playlist', shuffle: true, repeat: 'all'},
         _call(method) { this.calls.push(method); }});
@@ -90,4 +90,18 @@ function fixture() {
     assert.equal(sidebar._card.opacity, 255, 'Moving the card left must preserve its fade-in');
     assert.equal(sidebar._card.x, 1240);
 }
-console.log('Paused-session reopen and simultaneous position/fade regression checks passed.');
+// The song panel pushes playback farther left and participates in slide-out.
+{
+    const sidebar = fixture();
+    sidebar._show(); sidebar._icon.complete(); sidebar._card.complete();
+    sidebar._listOpen = true; sidebar._list.show();
+    sidebar._detailsOpen = true; sidebar._details.show();
+    sidebar._layout(true); sidebar._card.complete();
+    assert(sidebar._card.x + sidebar._card.width < sidebar._details.x);
+    assert(sidebar._details.x + sidebar._details.width < sidebar._list.x);
+    sidebar._hide();
+    for (const actor of [sidebar._icon, sidebar._list, sidebar._details, sidebar._card]) actor.complete();
+    assert.equal(sidebar._details.visible, false);
+    assert.equal(sidebar._detailsOpen, false);
+}
+console.log('Paused-session, overlapping animations, and playlist-detail layout checks passed.');

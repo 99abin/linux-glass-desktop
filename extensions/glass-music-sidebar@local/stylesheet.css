@@ -37,3 +37,9 @@
 .glass-music-action { padding: 9px; border-radius: 7px; color: #f5f5f5; }
 .glass-music-action-row { spacing: 10px; }
 .glass-music-note, .glass-music-empty { font-size: 12px; color: #d2d2d2; padding: 10px 5px; }
+
+.glass-music-details { padding: 10px; spacing: 6px; }
+.glass-music-detail-header { spacing: 8px; padding: 0 2px 4px; }
+.glass-music-detail-title { font-size: 15px; font-weight: 500; }
+.glass-music-count { spacing: 4px; color: #e5e5e5; }
+.glass-music-count StLabel { font-size: 12px; }
